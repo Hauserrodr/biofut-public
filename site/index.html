@@ -126,19 +126,41 @@ main:has(>#app>.sc26)>#radio:not(.mini){width:min(1148px,100% - 32px);margin:32p
 :is(.sc26,.hx) [data-t="Bagres"]{--tg:linear-gradient(115deg,#057a44,#009b3c 55%,#00b133)}
 :is(.sc26,.hx) [data-t="Babuínos"]{--tg:linear-gradient(115deg,#000306,#052c41 55%,#1387bc)}
 :is(.sc26,.hx) [data-t="Axolotes"]{--tg:linear-gradient(115deg,#c10529,#dd028c 55%,#f700e2)}
-/* #/copa after the cup: champion callout, podium and the photographer's albums, same light world */
+/* #/copa after the cup: the champion card (team photo, axolotl gills), podium and the photographer's albums, same light world */
 .sc26>section[id]{scroll-margin-top:76px}
-.sc26>.sc-post-hero{padding-block:clamp(32px,5vw,72px) clamp(56px,6vw,88px)}
-.sc-post .sc-logo{width:clamp(190px,19vw,260px)}
+.sc26>.sc-post-hero{padding-block:clamp(28px,3.2vw,48px) clamp(56px,6vw,88px)}
+.sc-post .sc-logo{width:clamp(170px,15vw,215px)}
 .sc-post-hero>.sc-eng{margin-top:clamp(18px,2vw,26px)}
-.sc-post-hero .sc-champ{margin-top:clamp(24px,2.8vw,36px)}
 .sc-post-hero .sc-when-h::before{content:"· "}
 @media (max-width:560px){.sc-post-hero .sc-when-h{display:block}.sc-post-hero .sc-when-h::before{content:none}}
-.sc-champ{display:grid;justify-items:center;gap:10px;margin-top:clamp(28px,3.6vw,44px);padding:clamp(18px,2.4vw,26px) clamp(20px,4vw,48px);border:1px solid #f0c674;border-radius:6px;background:linear-gradient(135deg,#fff4dc,#fff 65%);box-shadow:0 14px 34px #fab0392e}
-.sc-tro{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);line-height:1}
-.sc-champ-t{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:0;font:800 clamp(2.25rem,1.6rem + 2.8vw,3.75rem)/1 var(--sai);font-size-adjust:cap-height .69;letter-spacing:.01em;text-transform:uppercase}
-.sc-champ-t .tch{font-size:.52em;padding:9px 16px 9px 10px;letter-spacing:.03em}
-.sc-champ-t b{font-weight:800}
+.sc-champ{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);align-items:stretch;gap:clamp(8px,1.2vw,16px);width:min(100%,1080px);margin:24px auto 0;padding:clamp(10px,1.2vw,16px);border:1px solid #f0c674;border-radius:8px;background:linear-gradient(135deg,#fff4dc,#fff 62%);box-shadow:0 16px 40px #fab03936;text-align:center}
+.sc-champ-photo{position:relative;z-index:2;margin:0;min-width:0}
+.sc-champ-img{display:block;width:100%;height:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 46%;border:1px solid var(--ink);border-radius:5px;background:#d8d2cc}
+.sc-tape{position:absolute;top:clamp(10px,1.3vw,16px);left:clamp(10px,1.3vw,16px);padding:7px 11px 6px;border-radius:3px;background:var(--gold);color:var(--ink);font:700 .75rem/1 var(--sai);letter-spacing:.12em;text-transform:uppercase;transform:rotate(-2.5deg);box-shadow:0 5px 12px #00000030;pointer-events:none}
+.sc-champ-body{position:relative;display:grid;align-content:center;justify-items:center;gap:10px;min-width:0;padding:clamp(18px,2vw,28px) clamp(14px,2.2vw,30px)}
+.sc-champ-body::before{content:"";position:absolute;z-index:0;left:50%;top:36%;width:min(100%,330px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#ffe0f2 0,#fff1e4 48%,transparent 72%);pointer-events:none}
+.sc-champ-body>*{position:relative;z-index:1}
+.sc-champ-lock{display:flex;align-items:center;justify-content:center;max-width:100%}
+.sc-gill{display:block;flex:none;width:clamp(60px,6.8vw,90px);height:auto;margin:0 -14px;filter:drop-shadow(0 4px 6px #e6008c2e);pointer-events:none}
+.sc-gill.l{transform:scaleX(-1)}
+.sc-champ-pill{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 20px 6px 6px;border-radius:999px;background:linear-gradient(115deg,#c10529,#dd028c 55%,#f700e2);color:#fff;font:800 clamp(1.25rem,1rem + 1.1vw,1.75rem)/1 var(--sai);font-size-adjust:cap-height .69;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;box-shadow:0 8px 18px #dd028c40}
+.sc-axo{display:grid;place-items:center;flex:none;width:clamp(36px,3.4vw,44px);aspect-ratio:1;border-radius:50%;background:#fff7ec;overflow:hidden}
+.sc-axo img{display:block;width:88%;height:auto}
+.sc-champ-t{display:grid;justify-items:center;gap:2px;margin:0;font:800 clamp(2.6rem,2rem + 2.7vw,4.25rem)/.9 var(--sai);font-size-adjust:cap-height .69;letter-spacing:.005em;text-transform:uppercase}
+.sc-champ-word{font-weight:800}
+.sc-champ-rule{width:34px;height:3px;margin:2px 0 0;border-radius:2px;background:var(--gold)}
+.sc-champ-sub{margin:0;font-size:clamp(.9375rem,.9rem + .2vw,1.0625rem);font-weight:600;color:var(--ink)}
+.sc-champ-credit{margin:0;font-size:.8125rem;color:var(--mut)}
+.sc-champ-credit a{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.sc-champ-credit a:hover{text-decoration-thickness:2px}
+.sc-bub{position:absolute;z-index:0;border-radius:50%;border:1.5px solid #27c9b9;background:radial-gradient(circle at 32% 28%,#fff 0 16%,transparent 19%);opacity:.65;pointer-events:none;animation:sc-bub 6s ease-in-out infinite alternate}
+.sc-bub.b1{width:11px;height:11px;left:9%;top:12%}
+.sc-bub.b2{width:7px;height:7px;right:8%;top:13%;animation-delay:-2s}
+@keyframes sc-bub{to{translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.sc-bub{animation:none}}
+@media (max-width:860px){.sc-champ{grid-template-columns:1fr;max-width:560px}.sc-gill{width:clamp(56px,11vw,78px)}.sc-champ-body{padding:clamp(18px,3vw,26px) clamp(14px,4vw,28px) clamp(20px,3vw,28px);gap:9px}}
+@media (max-width:420px){.sc-gill{width:56px;margin:0 -11px}.sc-champ-pill{padding-right:15px;gap:7px}.sc-champ-rule{margin-top:0}}
+@media (max-width:380px){.sc-tape{font-size:11px;padding:6px 9px 5px;letter-spacing:.1em}}
 .sc-go2{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 12px}
 .sc26 .sc-go2 .btn{height:auto;min-height:48px;padding:12px 24px;font-size:1.0625rem}
 .sc-fotos{background-color:var(--card2);background-image:url(/copa_rib_magenta2.webp);background-position:right top;background-size:clamp(96px,16vw,230px) auto;padding-bottom:clamp(56px,8vw,112px)}
@@ -1223,9 +1245,21 @@ function pageCopaPost() {
     <p class="sc-eng">5ª Copa BioFut</p>
     <p class="sc-date"><time datetime="${COPA_DAY}T08:30">21.11.2026</time></p>
     <p class="sc-when">Planet Ball · quadra 6 <span class="sc-when-h">8:30 às 14:30</span></p>
-    <div class="sc-champ" role="group" aria-label="Axolotes campeões">
-      <span class="sc-tro" aria-hidden="true">🏆</span>
-      <p class="sc-champ-t">${tch("Axolotes")}<b>campeões</b></p>
+    <div class="sc-champ">
+      <figure class="sc-champ-photo">
+        <img class="sc-champ-img" src="/copa_time_1200.webp" srcset="/copa_time_800.webp 800w, /copa_time_1200.webp 1200w, /copa_time_1600.webp 1600w" sizes="(max-width:560px) calc(100vw - 54px), (max-width:860px) 540px, (max-width:960px) 510px, 620px" width="1600" height="1067" alt="Os Axolotes com a taça da 5ª Copa BioFut" fetchpriority="high" decoding="async">
+        <span class="sc-tape" aria-hidden="true">5ª Copa BioFut · 2026</span>
+      </figure>
+      <div class="sc-champ-body">
+        <span class="sc-bub b1" aria-hidden="true"></span><span class="sc-bub b2" aria-hidden="true"></span>
+        <h2 class="sc-champ-t" aria-label="Axolotes campeões">
+          <span class="sc-champ-lock"><img class="sc-gill l" src="/copa_gill.svg" alt="" width="126" height="136" aria-hidden="true"><span class="sc-champ-pill"><span class="sc-axo" aria-hidden="true"><img src="/copa_axo.svg" alt="" width="120" height="96"></span>Axolotes</span><img class="sc-gill" src="/copa_gill.svg" alt="" width="126" height="136" aria-hidden="true"></span>
+          <span class="sc-champ-word">Campeões</span>
+        </h2>
+        <span class="sc-champ-rule" aria-hidden="true"></span>
+        <p class="sc-champ-sub">O time com a taça</p>
+        <p class="sc-champ-credit">Foto: <a href="${esc(COPA_FOTOS.site)}" target="_blank" rel="noopener">Carlos Augusto Schnorr</a></p>
+      </div>
     </div>
     <div class="sc-go sc-go2"><button type="button" class="btn pri big" data-scroll="copaFotos">Ver as fotos da Copa →</button><button type="button" class="btn big" data-scroll="copaPodio">Ver o pódio</button></div>
   </section>
