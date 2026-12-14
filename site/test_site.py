@@ -807,6 +807,8 @@ assert "Garanta a vaga" not in post and "falta" not in post and "/og.png" in pos
 copa_idx = (server.HERE / "index.html").read_text(encoding="utf-8")
 assert "2026-11-22T08:30:00-03:00" in copa_idx and "if (copaPost()) return pageCopaPost();" in copa_idx and "if (copaPost()) return bindCopaPost();" in copa_idx, "post-cup state and binds"
 assert all(u in copa_idx for u in ("carlosaugustofoto.wfolio.pro/disk/biofut-primeira-fase-lts9ht", "carlosaugustofoto.wfolio.pro/disk/biofut-finais-c7wbv2", "carlosaugustofoto.wfolio.pro/")) and "R$ 15" in copa_idx and "Mais de 60 fotos" in copa_idx and "Carlos Augusto Schnorr" in copa_idx and "08/01/2027" in copa_idx, "the photographer's albums and prices"
+assert all(a in copa_idx for a in ("/copa_time_800.webp", "/copa_time_1200.webp", "/copa_time_1600.webp", "/copa_gill.svg", "/copa_axo.svg", "Os Axolotes com a taça da 5ª Copa BioFut")) and 'class="sc-tro"' not in copa_idx, "champion card: the team photo with the trophy and the axolotl gills replace the emoji"
+assert all(call(p)[0] == 200 for p in ("/copa_time_800.webp", "/copa_time_1200.webp", "/copa_time_1600.webp", "/copa_gill.svg", "/copa_axo.svg")), "champion card assets are served"
 assert '{d: "2026-12-14", h: "#/copa"' in copa_idx and "Ver fotos e pódio" in copa_idx, "the news item and the home card after the cup"
 assert "Fotografia da Copa" in copa_idx and "Fotografia oficial" not in copa_idx, "no unsupported 'official photographer' claim"
 assert 'copaPost() ? "Axolotes campeões" : "SuperCopa BioFut"' in copa_idx and "Ver o pódio e as fotos →" in copa_idx and "Ver a Copa 2026 →" in copa_idx, "#/historia: upcoming before the cup, result after it"
