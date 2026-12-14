@@ -62,12 +62,19 @@ COPA_TS = calendar.timegm((2026, 11, 21, 11, 30, 0))  # 21/11 8:30 Brasília, sa
 
 
 def copa_page(now=None):
-    """/copa: the link to paste in the group. Its preview is today's countdown (og/copa-<days>.jpg by og_copa.py); people land on #/copa."""
-    days = max(0, math.ceil((COPA_TS - (now or time.time())) / 86400))
-    img = f"og/copa-{days}.jpg" if (HERE / "og" / f"copa-{days}.jpg").exists() and (now or time.time()) < COPA_TS + 86400 else "og.png"
-    title = "Copa BioFut: é hoje!" if not days else f"Copa BioFut: falta{'' if days == 1 else 'm'} {days} dia{'' if days == 1 else 's'}"
+    """/copa: the link to paste in the group. Before the cup: today's countdown (og/copa-<days>.jpg by og_copa.py). After it: the champions, the podium and the photos. People land on #/copa."""
+    now = now or time.time()
+    if now >= COPA_TS + 86400:  # kickoff + 24h: the same boundary as COPA_END in index.html
+        title = "SuperCopa BioFut 2026: Axolotes campeões"
+        desc = "Pódio da 5ª Copa BioFut: Axolotes campeões, Pavões vice, Babuínos em 3º e Bagres em 4º. Fotos da Copa, times e história no site."
+        img = "og.png"
+    else:
+        days = max(0, math.ceil((COPA_TS - now) / 86400))
+        img = f"og/copa-{days}.jpg" if (HERE / "og" / f"copa-{days}.jpg").exists() else "og.png"
+        title = "Copa BioFut: é hoje!" if not days else f"Copa BioFut: falta{'' if days == 1 else 'm'} {days} dia{'' if days == 1 else 's'}"
+        desc = "5ª Copa BioFut, sábado 21/11 às 8:30. Garanta a vaga: quem jogar a Copa ganha 50 moedas no site."
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{title}</title>
-<meta property="og:title" content="{title}"><meta property="og:description" content="5ª Copa BioFut, sábado 21/11 às 8:30. Garanta a vaga: quem jogar a Copa ganha 50 moedas no site.">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://biofut.h-brain.org/{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://biofut.h-brain.org/copa"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=/#/copa"></head><body><script>location.replace("/#/copa")</script><a href="/#/copa">Ver a Copa</a></body></html>""".encode()

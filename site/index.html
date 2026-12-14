@@ -126,6 +126,62 @@ main:has(>#app>.sc26)>#radio:not(.mini){width:min(1148px,100% - 32px);margin:32p
 :is(.sc26,.hx) [data-t="Bagres"]{--tg:linear-gradient(115deg,#057a44,#009b3c 55%,#00b133)}
 :is(.sc26,.hx) [data-t="Babuínos"]{--tg:linear-gradient(115deg,#000306,#052c41 55%,#1387bc)}
 :is(.sc26,.hx) [data-t="Axolotes"]{--tg:linear-gradient(115deg,#c10529,#dd028c 55%,#f700e2)}
+/* #/copa after the cup: champion callout, podium and the photographer's albums, same light world */
+.sc26>section[id]{scroll-margin-top:76px}
+.sc26>.sc-post-hero{padding-block:clamp(32px,5vw,72px) clamp(56px,6vw,88px)}
+.sc-post .sc-logo{width:clamp(190px,19vw,260px)}
+.sc-post-hero>.sc-eng{margin-top:clamp(18px,2vw,26px)}
+.sc-post-hero .sc-champ{margin-top:clamp(24px,2.8vw,36px)}
+.sc-post-hero .sc-when-h::before{content:"· "}
+@media (max-width:560px){.sc-post-hero .sc-when-h{display:block}.sc-post-hero .sc-when-h::before{content:none}}
+.sc-champ{display:grid;justify-items:center;gap:10px;margin-top:clamp(28px,3.6vw,44px);padding:clamp(18px,2.4vw,26px) clamp(20px,4vw,48px);border:1px solid #f0c674;border-radius:6px;background:linear-gradient(135deg,#fff4dc,#fff 65%);box-shadow:0 14px 34px #fab0392e}
+.sc-tro{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);line-height:1}
+.sc-champ-t{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:0;font:800 clamp(2.25rem,1.6rem + 2.8vw,3.75rem)/1 var(--sai);font-size-adjust:cap-height .69;letter-spacing:.01em;text-transform:uppercase}
+.sc-champ-t .tch{font-size:.52em;padding:9px 16px 9px 10px;letter-spacing:.03em}
+.sc-champ-t b{font-weight:800}
+.sc-go2{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 12px}
+.sc26 .sc-go2 .btn{height:auto;min-height:48px;padding:12px 24px;font-size:1.0625rem}
+.sc-fotos{background-color:var(--card2);background-image:url(/copa_rib_magenta2.webp);background-position:right top;background-size:clamp(96px,16vw,230px) auto;padding-bottom:clamp(56px,8vw,112px)}
+.sc-albums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:clamp(14px,2vw,24px);margin-top:clamp(28px,4vw,44px);align-items:stretch}
+.sc-album{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(20px,2.8vw,32px);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:0 0 6px 6px;background:#fff}
+.sc-album h3{margin:8px 0 0;font-weight:800;font-size:clamp(1.75rem,1.35rem + 1.4vw,2.375rem);line-height:.98;letter-spacing:.01em}
+.sc-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.sc-price b{font:800 clamp(2.5rem,1.9rem + 2.8vw,3.5rem)/.9 var(--sai);font-size-adjust:cap-height .69;letter-spacing:-.005em}
+.sc-price span{font:700 .875rem/1 var(--sai);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.sc-steps{display:grid;gap:12px;margin:22px 0 26px;padding:0;list-style:none;counter-reset:st}
+.sc-steps li{position:relative;padding-left:38px;font-size:.9375rem;line-height:1.45;color:var(--mut);text-wrap:pretty;counter-increment:st}
+.sc-steps li::before{content:counter(st);position:absolute;left:0;top:-1px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font:700 .8125rem/1 var(--sai)}
+.sc-steps b{color:var(--ink);font-weight:700}
+.sc26 .sc-album .sc-cta{width:100%;justify-content:center;margin-top:auto;white-space:normal;text-wrap:balance;line-height:1.15;padding:14px 18px}
+.sc-album .sc-note{min-height:3em;margin-top:12px}
+.sc-album-free{border-color:#0a0a0a;border-top-color:var(--gold);background:#0a0a0a;color:#fff}
+.sc-album-free .sc-eng{color:var(--gold)}
+.sc-album-free h3{color:#fff}
+.sc-album-free .sc-price b{color:var(--gold)}
+.sc-album-free .sc-price span{color:#cfcaca}
+.sc-album-free .sc-album-t{margin:18px 0 26px;font-size:1rem;line-height:1.5;color:#cfcaca;text-wrap:pretty}
+.sc-album-free .sc-album-t b{color:#fff}
+.sc26 .sc-album-free .btn{background:var(--gold);border-color:var(--gold);color:#0a0a0a}
+.sc-album-free .sc-note{color:#a3a69f}
+.sc-photo-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-top:clamp(22px,3vw,32px);padding-top:16px;border-top:1px solid var(--line2)}
+.sc-credit,.sc-exp{margin:0;font-size:.9375rem;color:var(--mut)}
+.sc-credit .link{font-size:inherit}
+.sc-exp b{color:var(--ink)}
+.sc-podio{padding-bottom:clamp(56px,8vw,112px);background-image:url(/copa_rib_green.webp);background-position:right top;background-size:clamp(84px,15vw,210px) auto}
+.sc-podium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin:clamp(28px,4vw,44px) 0 0;padding:0;list-style:none}
+@media (min-width:760px){.sc-podium{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sc-pod{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:clip;background:#fff}
+.sc-pod>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;padding:12px 14px;background:var(--ink);color:#fff}
+.sc-pod>header b{font:400 clamp(1.875rem,1.5rem + 1.4vw,2.5rem)/1 var(--eng);font-size-adjust:cap-height .75;letter-spacing:.04em}
+.sc-pod>header span{font:700 .6875rem/1.2 var(--sai);letter-spacing:.1em;text-transform:uppercase;text-align:right;color:rgba(255,255,255,.82)}
+.sc-pod.p1{border-color:var(--gold);box-shadow:0 14px 34px #fab03933}
+.sc-pod.p1>header{background:linear-gradient(115deg,#f5b63c,#fab039 55%,#ffd37a);color:var(--ink)}
+.sc-pod.p1>header span{color:rgba(10,10,10,.72)}
+.sc-podb{display:grid;gap:12px;padding:16px;align-content:start}
+.sc-podb .tch{justify-self:start;font-size:1rem;padding:5px 12px 5px 8px}
+.sc-podb p{display:grid;gap:4px;margin:0}
+.sc-podb p span{font:400 .6875rem/1 var(--eng);font-size-adjust:cap-height .75;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.sc-podb p b{font:800 clamp(1.25rem,1.1rem + .5vw,1.5rem)/1.05 var(--sai);font-size-adjust:cap-height .69;text-transform:uppercase}
 /* #/historia: the cups since 2022, each fact with its source. It follows the site theme (dark by default) with the Copa type and team colours */
 .hx{--sai:"Saira Semi Condensed","Barlow Condensed",system-ui,sans-serif;--eng:"Holtwood One SC",Georgia,serif;max-width:820px;margin:0 auto;padding:clamp(20px,4vw,48px) 0 96px}
 .hx [data-t="Pavões"]{--tg:linear-gradient(115deg,#1a1a54,#222676 55%,#2d3196)}
@@ -1027,8 +1083,24 @@ function bindResenha() {  // "isso está errado": goes to the BioWiki's reports 
 // ---------- apoie ----------
 const COPA_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdvOMmliO9I1_id6lNdLeV8ngEohioMNRxs0cN1dr0phU03vw/viewform";  // ponytail: paste the public registration form link here; empty = "em breve"
 const COPA_DAY = "2026-11-21";
+const COPA_END = Date.parse("2026-11-22T08:30:00-03:00");  // kickoff + 24h: the cup is over, #/copa shows the result and the photos
+const COPA_PHOTOS_END = Date.parse("2027-01-09T00:00:00-03:00");  // the photographer's albums expire 08/01/2027: the home card leaves a day later
+const COPA_FOTOS = {  // Carlos Augusto Schnorr's albums; change the links here
+  fase: "https://carlosaugustofoto.wfolio.pro/disk/biofut-primeira-fase-lts9ht",
+  finais: "https://carlosaugustofoto.wfolio.pro/disk/biofut-finais-c7wbv2",
+  site: "https://carlosaugustofoto.wfolio.pro/",
+};
+const copaPost = () => Date.now() >= COPA_END;
 const copaOpen = () => new Date() < new Date("2026-11-06T00:00");  // the form takes sign-ups up to 05/11 (server.py COPA_CLOSE)
-function copaBanner() {  // home: the SuperCopa in evidence until the day after it (Gab, 2026-10-16)
+function copaBanner() {  // home: the SuperCopa in evidence until the day after it (Gab, 2026-10-16); after the cup, the champion and the photos
+  if (copaPost()) {
+    if (Date.now() >= COPA_PHOTOS_END) return "";
+    return `<a class="copa-hero fade" href="#/copa"><div class="copa-l"><div class="kicker">5ª Copa BioFut · SuperCopa 2026</div>
+      <h2><b>Axolotes</b> campeões</h2>
+      <p>21 de novembro, Planet Ball, quadra 6. O pódio e as fotos da Copa estão no ar.</p></div>
+      <img class="copa-art" src="/copa_art.jpg" alt="Os quatro capitães com a taça da SuperCopa" loading="lazy">
+      <div class="copa-r"><span class="btn pri pulse">Ver fotos e pódio →</span></div></a>`;
+  }
   const days = Math.ceil((new Date(COPA_DAY + "T08:30") - new Date()) / 864e5);
   if (days < -1) return "";
   return `<a class="copa-hero fade" href="#/copa"><div class="copa-l"><div class="kicker">5ª Copa BioFut · SuperCopa 2026</div>
@@ -1038,6 +1110,7 @@ function copaBanner() {  // home: the SuperCopa in evidence until the day after 
     <div class="copa-r"><span class="btn pri pulse">${COPA_FORM && copaOpen() ? "Quero jogar a Copa →" : "Ver a Copa →"}</span></div></a>`;
 }
 function pageCopa() {
+  if (copaPost()) return pageCopaPost();
   if (copaLive()) return pageCopaLive();
   const feats = [
     ["📝", "Inscrição no site", "Nome, posição e time num lugar só: a comissão vê a lista pronta, sem caçar mensagem no grupo."],
@@ -1095,6 +1168,76 @@ function copaHist() {  // from /api/historia when the server has the history; th
     <p class="sc-more"><a class="btn" href="#/historia">Ver a história completa →</a></p>
   </section>`;
 }
+
+// ---------- #/copa after the cup: the result, the podium and the photographer's albums ----------
+const COPA_PODIUM = [["Axolotes", "1º", "Campeão"], ["Pavões", "2º", "Vice-campeão"], ["Babuínos", "3º", "3º lugar"], ["Bagres", "4º", "4º lugar"]];
+function copaFotos() {
+  const f = COPA_FOTOS;
+  return `<section class="sc-fotos" id="copaFotos" aria-labelledby="scFotos">
+    <div class="sc-head"><div><p class="sc-eng">Fotografia da Copa</p><h2 class="sc-h" id="scFotos">Fotos da Copa</h2>
+      <p class="sc-intro">O Carlos Augusto Schnorr fotografou a SuperCopa. As fotos da primeira fase estão à venda por R$ 15 cada, e as fotos das finais, do pódio e dos times estão liberadas para baixar de graça.</p></div></div>
+    <div class="sc-albums">
+      <article class="sc-album" aria-labelledby="scAlbum1">
+        <p class="sc-eng">Álbum 1 · Primeira fase</p>
+        <h3 id="scAlbum1">Fotos da primeira fase</h3>
+        <p class="sc-price"><b>R$ 15</b><span>por foto</span></p>
+        <ol class="sc-steps">
+          <li><b>Abra o álbum</b> da primeira fase no site do fotógrafo.</li>
+          <li><b>Marque ❤️</b> nas fotos que você quer.</li>
+          <li><b>Deixe seu WhatsApp</b> no álbum.</li>
+          <li><b>O Carlos Augusto combina o Pix</b> com você e envia a foto.</li>
+        </ol>
+        <a class="btn pri big sc-cta" href="${esc(f.fase)}" target="_blank" rel="noopener">Abrir o álbum e escolher as fotos →</a>
+        <p class="sc-note">Fotos avulsas, R$ 15 cada. O pagamento e a entrega são combinados direto com o fotógrafo.</p>
+      </article>
+      <article class="sc-album sc-album-free" aria-labelledby="scAlbum2">
+        <p class="sc-eng">Álbum 2 · Finais, pódio e times</p>
+        <h3 id="scAlbum2">Finais, pódio e times</h3>
+        <p class="sc-price"><b>Grátis</b><span>para baixar</span></p>
+        <p class="sc-album-t"><b>Mais de 60 fotos</b> das finais, do pódio e dos times estão liberadas para baixar de graça no álbum do Carlos Augusto.</p>
+        <a class="btn big sc-cta" href="${esc(f.finais)}" target="_blank" rel="noopener">Abrir o álbum e baixar as fotos →</a>
+        <p class="sc-note">Baixe as suas antes que o álbum saia do ar.</p>
+      </article>
+    </div>
+    <div class="sc-photo-foot">
+      <p class="sc-credit">Fotografia: <a class="link" href="${esc(f.site)}" target="_blank" rel="noopener">Carlos Augusto Schnorr</a></p>
+      <p class="sc-exp">Os dois álbuns saem do ar em <b>08/01/2027</b>.</p>
+    </div>
+  </section>`;
+}
+function copaPodio() {
+  return `<section class="sc-podio" id="copaPodio" aria-labelledby="scPodio">
+    <div class="sc-head"><div><p class="sc-eng">Resultado final</p><h2 class="sc-h" id="scPodio">O pódio</h2>
+      <p class="sc-intro">Os Axolotes são os campeões da 5ª Copa BioFut. Pavões, Babuínos e Bagres completam o pódio.</p></div></div>
+    <ol class="sc-podium">${COPA_PODIUM.map(([t, pos, lbl]) => {
+      const cap = COPA_TEAMS.find(x => x[1] === t)?.[2]?.[0] || "";
+      return `<li class="sc-pod${pos === "1º" ? " p1" : ""}"><header><b>${pos}</b><span>${lbl}</span></header>
+        <div class="sc-podb">${tch(t)}<p><span>Capitão</span><b>${esc(cap)}</b></p></div></li>`;
+    }).join("")}</ol>
+  </section>`;
+}
+function pageCopaPost() {
+  return `<div class="sc26 sc-post">
+  <section class="sc-hero sc-post-hero">
+    <h1 class="sc-logo"><img src="/copa_logo.webp" alt="SuperCopa BioFut 2026" width="678" height="804" fetchpriority="high"></h1>
+    <p class="sc-eng">5ª Copa BioFut</p>
+    <p class="sc-date"><time datetime="${COPA_DAY}T08:30">21.11.2026</time></p>
+    <p class="sc-when">Planet Ball · quadra 6 <span class="sc-when-h">8:30 às 14:30</span></p>
+    <div class="sc-champ" role="group" aria-label="Axolotes campeões">
+      <span class="sc-tro" aria-hidden="true">🏆</span>
+      <p class="sc-champ-t">${tch("Axolotes")}<b>campeões</b></p>
+    </div>
+    <div class="sc-go sc-go2"><button type="button" class="btn pri big" data-scroll="copaFotos">Ver as fotos da Copa →</button><button type="button" class="btn big" data-scroll="copaPodio">Ver o pódio</button></div>
+  </section>
+  ${copaFotos()}
+  ${copaPodio()}
+  ${copaTimes()}
+  ${copaHist()}
+</div>`;
+}
+function bindCopaPost() {
+  document.querySelectorAll("[data-scroll]").forEach(b => b.onclick = () => $("#" + b.dataset.scroll)?.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}));
+}
 const HX_EST = [  // ponytail: the fallback before data/historia.json is on the server; only what the spreadsheet backs
   [2022, "Pavões", "1ª copa: Pavões campeões. Os Flamingos fizeram a melhor campanha e caíram na final. Mais gols da história."],
   [2023, "Bagres", "2ª copa: Bagres 1x1 Piranhas na final e título nos pênaltis, Traíras em 3º."],
@@ -1143,10 +1286,14 @@ function hxAno(c) {
     <div><p>${c.edicao ? c.edicao + "ª copa" : "Copa"}${c.data ? " · " + esc(hxDia(c.data)) : ""}</p><h2>${camp ? `${cpTeam(camp)?.[0] || HX_EMO[camp] || "🏆"} ${esc(camp)}` : "Campeão não registrado"}</h2></div></header>
     <dl class="hx-dl">${fs.map(f => hxFato(c, f)).join("")}</dl>${add}${more ? `<div class="hx-more">${more}</div>` : ""}</li>`;
 }
-const hxNext = () => `<li class="hx-y hx-next"><header class="hx-yh"><b class="hx-ano">2026</b><div><p>5ª copa · sábado ${hxDia(COPA_DAY)}</p><h2>SuperCopa BioFut</h2></div></header>
-  <div class="hx-nb"><p>Planet Ball, quadra 6, das 8:30 às 14:30. Quatro times em todos contra todos, depois a disputa de 3º lugar e a final.</p>
+const hxNext = () => `<li class="hx-y hx-next"><header class="hx-yh"><b class="hx-ano">2026</b><div><p>5ª copa · sábado ${hxDia(COPA_DAY)}</p><h2>${copaPost() ? "Axolotes campeões" : "SuperCopa BioFut"}</h2></div></header>
+  <div class="hx-nb">${copaPost()
+    ? `<p>Pódio da SuperCopa BioFut, direto do grupo: Axolotes em 1º, Pavões em 2º, Babuínos em 3º e Bagres em 4º.</p>
+  <ul class="hx-caps">${COPA_PODIUM.map(([t, , lbl]) => `<li>${tch(t)}<span>${lbl}</span></li>`).join("")}</ul>
+  <a class="btn pri" href="#/copa">Ver o pódio e as fotos →</a>`
+    : `<p>Planet Ball, quadra 6, das 8:30 às 14:30. Quatro times em todos contra todos, depois a disputa de 3º lugar e a final.</p>
   <ul class="hx-caps">${COPA_TEAMS.map(([, t, [cap]]) => `<li>${tch(t)}<span>Capitão: ${esc(cap)}</span></li>`).join("")}</ul>
-  <a class="btn pri" href="#/copa">Ver a Copa 2026 →</a></div></li>`;
+  <a class="btn pri" href="#/copa">Ver a Copa 2026 →</a>`}</div></li>`;
 function hxBody() {
   if (!HX) return '<p class="hx-wait">Carregando a história…</p>';
   const cs = HX.copas || [], cov = HX.coverage || {};
@@ -1155,7 +1302,7 @@ function hxBody() {
 }
 function pageHistoria() {
   return `<div class="hx"><header><p class="hx-eng">Desde 2022</p><h1 class="hx-h">História das copas</h1>
-    <p class="hx-intro">Quatro copas contadas pela planilha e pelas mensagens do grupo. Cada fato mostra de onde veio. Quando há duas versões, as duas aparecem.</p>
+    <p class="hx-intro">As copas contadas pela planilha e pelas mensagens do grupo. Cada fato mostra de onde veio. Quando há duas versões, as duas aparecem.</p>
     <ul class="hx-legend"><li><span class="hx-tag ok">confirmado</span>pela comissão</li><li><span class="hx-tag sf">sem fonte</span>ninguém mostrou de onde veio</li><li><span class="hx-tag dp">em disputa</span>tem duas versões</li></ul></header>
     <div id="hxBody">${hxBody()}</div></div>`;
 }
@@ -1196,6 +1343,7 @@ setInterval(() => { const c = $("#cd"); if (c) c.innerHTML = copaClock();
   document.querySelectorAll("[data-ini]").forEach(b => b.textContent = cpClock({inicio: +b.dataset.ini})); }, 1000);
 async function bindCopa() {
   hxLoad().then(() => { const h = $(".sc-hist"); if (h && HX?.copas?.length) h.outerHTML = copaHist(); });  // the history section, from the server once it has it
+  if (copaPost()) return bindCopaPost();
   if (copaLive()) return bindCopaLive();
   const show = votes => {
     document.querySelectorAll("[data-cv]").forEach(b => { const x = votes[b.dataset.cv] || [0, 0, 0, 0], v = +b.dataset.v;
@@ -1220,7 +1368,7 @@ async function bindCopa() {
 }
 
 // ---------- #/copa live: from 08:00 on the cup day (or #/copa?live=1), the page follows /api/copa every 15 s while it is visible ----------
-const copaLive = () => /[?&]live=1\b/.test(location.hash) || Date.now() >= Date.parse(COPA_DAY + "T08:00:00-03:00");
+const copaLive = () => !copaPost() && (/[?&]live=1\b/.test(location.hash) || Date.now() >= Date.parse(COPA_DAY + "T08:00:00-03:00"));
 let CP = null, CPskew = 0;  // the last /api/copa view; server clock minus ours, in seconds
 const CP_EV = {gol: ["⚽", "Gol"], falta: ["🛑", "Falta"], escanteio: ["🚩", "Escanteio"], lateral: ["↔️", "Lateral"], cartao: ["🟨", "Cartão"], amarelo: ["🟨", "Amarelo"], vermelho: ["🟥", "Vermelho"], lance: ["🎥", "Lance"]};
 const CP_CARD = ["cartao", "amarelo", "vermelho"];  // the highlights list cards with the fouls
@@ -2081,6 +2229,7 @@ function bindPush() {
 
 // ---------- Novidades: 🔔 in the header; newest first, seen-state and visited routes in localStorage ----------
 const NEWS = [  // d = ISO date, h = route (or full URL), t = text
+  {d: "2026-12-14", h: "#/copa", t: "SuperCopa 2026: Axolotes campeões. Veja o pódio e as fotos da Copa: a primeira fase custa R$ 15 por foto e mais de 60 fotos das finais, do pódio e dos times estão de graça."},
   {d: "2026-10-30", h: "#/corre", t: "Corre, Saul!: leve o Saul até o Planet antes das 18:30. Pule, deslize, chute, encare o BioFut King, ganhe moedas e suba no ranking do dia."},
   {d: "2026-10-27", h: "#/truco", t: "BioTruco v0.3: desafie alguém do grupo, online ao vivo ou contra a máquina jogando com o deck da pessoa."},
   {d: "2026-10-22", h: "#/truco", t: "BioTruco v0.2: truco gaúcho com as suas cartas, até 13, 25 ou 37. Na primeira semana as vitórias valem x10."},
@@ -2127,7 +2276,7 @@ function render() {
   bind && bind();
   bindPush();
   const r = $("#radio"); r.hidden = page !== "radio" && !r.dataset.played; r.classList.toggle("mini", page !== "radio");
-  document.title = [{jogador: name, jogo: "Jogo da semana", tabela: "Tabela", jogos: "Jogos", cartas: "Cartas", biobet: "BioBet", resenha: "Resenha", apoie: "Apoie", copa: "Copa", historia: "História das copas", planilha: "Planilha", radio: "Rádio", duelo: "Duelo", deck: "Meu deck", eu: "Sua página", truco: "BioTruco", corre: "Corre, Saul!"}[page], "BioFut"].filter(Boolean).join(" · ");  // unknown route: plain BioFut
+  document.title = [{jogador: name, jogo: "Jogo da semana", tabela: "Tabela", jogos: "Jogos", cartas: "Cartas", biobet: "BioBet", resenha: "Resenha", apoie: "Apoie", copa: copaPost() ? "SuperCopa 2026: Axolotes campeões" : "Copa", historia: "História das copas", planilha: "Planilha", radio: "Rádio", duelo: "Duelo", deck: "Meu deck", eu: "Sua página", truco: "BioTruco", corre: "Corre, Saul!"}[page], "BioFut"].filter(Boolean).join(" · ");  // unknown route: plain BioFut
   if (same) scrollTo(0, y); else scrollTo(0, 0);
 }
 addEventListener("hashchange", render);

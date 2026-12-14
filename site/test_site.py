@@ -799,6 +799,17 @@ assert b"Disallow: /api/" in call("/robots.txt")[1] and b"/wiki</loc>" in call("
 c = server.COPA_TS  # /copa: the countdown preview, then on to #/copa
 assert b"faltam 2 dias" in server.copa_page(c - 86400 - 60) and b"falta 1 dia<" in server.copa_page(c - 60) and b"hoje" in server.copa_page(c + 60)
 assert b"/og.png" in server.copa_page(c + 2 * 86400) and b'location.replace("/#/copa")' in call("/copa")[1]
+# After kickoff + 24h (/copa and #/copa): the countdown and the sign-up CTA give way to the champions, the podium and the photos.
+pre, post = server.copa_page(c - 60).decode(), server.copa_page(c + 86400).decode()
+assert "falta 1 dia" in pre and "Axolotes" not in pre and "Garanta a vaga" in pre, pre
+assert "SuperCopa BioFut 2026: Axolotes campeões" in post and all(t in post for t in ("Pavões", "Babuínos", "Bagres", "Fotos da Copa")), post
+assert "Garanta a vaga" not in post and "falta" not in post and "/og.png" in post and 'location.replace("/#/copa")' in post, post
+copa_idx = (server.HERE / "index.html").read_text(encoding="utf-8")
+assert "2026-11-22T08:30:00-03:00" in copa_idx and "if (copaPost()) return pageCopaPost();" in copa_idx and "if (copaPost()) return bindCopaPost();" in copa_idx, "post-cup state and binds"
+assert all(u in copa_idx for u in ("carlosaugustofoto.wfolio.pro/disk/biofut-primeira-fase-lts9ht", "carlosaugustofoto.wfolio.pro/disk/biofut-finais-c7wbv2", "carlosaugustofoto.wfolio.pro/")) and "R$ 15" in copa_idx and "Mais de 60 fotos" in copa_idx and "Carlos Augusto Schnorr" in copa_idx and "08/01/2027" in copa_idx, "the photographer's albums and prices"
+assert '{d: "2026-12-14", h: "#/copa"' in copa_idx and "Ver fotos e pódio" in copa_idx, "the news item and the home card after the cup"
+assert "Fotografia da Copa" in copa_idx and "Fotografia oficial" not in copa_idx, "no unsupported 'official photographer' claim"
+assert 'copaPost() ? "Axolotes campeões" : "SuperCopa BioFut"' in copa_idx and "Ver o pódio e as fotos →" in copa_idx and "Ver a Copa 2026 →" in copa_idx, "#/historia: upcoming before the cup, result after it"
 assert call("/api/avatars")[0] == 403 and call("/api/avatar/dan.jpg")[0] == 403
 me = "biofut=" + server.sign("Dan", "127.0.0.1")
 assert json.loads(call("/api/avatars", cookie=me)[1]) == ["dan"] and call("/api/avatar/dan.jpg", cookie=me)[1] == b"\xff\xd8 face"
