@@ -1656,6 +1656,84 @@ mem = json.loads(server.wiki_bytes(server.WIKI / "member.json", True)[0])
 assert [x["md"] for x in mem["pages"]] == ["lore", "x"] and mem["pages"][1]["photos"] == [], mem
 (server.WIKI / "public.json").write_text(json.dumps({"pages": [{"slug": "p", "title": "P", "md": "old"}]}))
 assert "o-bk" not in server.wiki_bytes(server.WIKI / "public.json", False)[0].decode(), "canon pages are members only"
+# Retrospectiva 2026: OG redirect, public view + hide masking, member-only /me, live voting, static allowlist
+r_pub0, r_me0, r_votes0, r_prof0 = server.RETRO_PUB, server.RETRO_ME, server.RETRO_VOTES, server.PROFILES
+server.RETRO_PUB = tmp / "retro2026.json"
+server.RETRO_ME = tmp / "retro2026_me.json"
+server.RETRO_VOTES = tmp / "retro_votes_2026.json"
+server.PROFILES = tmp / "retro_profiles.json"
+server.RETRO_PUB.write_text(json.dumps({
+    "year": 2026,
+    "football": {"games": 1, "top_goals": [{"name": "Alice", "v": 3}, {"name": "HiddenGuy", "v": 2}]},
+    "perolas": [{"id": "p1", "who": "HiddenGuy", "quote": "teste", "quarter": "Q1"}],
+    "sagas": [{"id": "s1", "cast": ["Alice", "HiddenGuy"], "quote_who": "HiddenGuy"}],
+    "awards": [{"id": "perola", "title": "Pérola", "subtitle": "", "nominees": [
+        {"id": "n1", "title": "A", "who": "Alice", "date": "2026-01-01", "quote": "q1", "desc": "d1"},
+        {"id": "n2", "title": "B", "who": "Bob", "date": "2026-01-02", "quote": "q2", "desc": "d2"},
+    ]}],
+}), encoding="utf-8")
+server.RETRO_ME.write_text(json.dumps({
+    "year": 2026,
+    "aliases": {"Ali": "Alice"},
+    "members": {"Alice": {"name": "Alice", "football": {"j": 5}, "chat": {"msgs": 10}, "arcade": {}, "quotes": []}},
+}), encoding="utf-8")
+server.PROFILES.write_text(json.dumps({"HiddenGuy": {"hide": True}}), encoding="utf-8")
+og_retro = server.retro_page().decode()
+assert "Retrospectiva BioFut 2026" in og_retro and "/#/retrospectiva" in og_retro
+pv_anon = server.retro_public_view(None)
+assert pv_anon["ready"] and not pv_anon["logged_in"] and pv_anon["voters_count"] == 0
+assert pv_anon["football"]["top_goals"][1]["name"] == "Membro oculto"
+assert pv_anon["perolas"][0]["who"] == "Membro oculto"
+assert pv_anon["sagas"][0]["cast"] == ["Alice", "Membro oculto"]
+assert server.retro_public_view("HiddenGuy")["perolas"][0]["who"] == "HiddenGuy"
+me_a = server.retro_me_view("Ali")
+assert me_a["found"] and me_a["me"]["name"] == "Alice" and me_a["me"]["football"]["j"] == 5
+v1 = server.retro_vote_act("Alice", "perola", "n1")
+assert v1["voters_count"] == 1 and v1["tallies"]["perola"]["counts"] == {"n1": 1, "n2": 0} and v1["tallies"]["perola"]["mine"] == "n1"
+v2 = server.retro_vote_act("Alice", "perola", "n2")
+assert v2["voters_count"] == 1 and v2["tallies"]["perola"]["counts"] == {"n1": 0, "n2": 1} and v2["tallies"]["perola"]["mine"] == "n2"
+v3 = server.retro_vote_act("Alice", "perola", "")
+assert v3["voters_count"] == 0 and v3["tallies"]["perola"]["total"] == 0 and v3["tallies"]["perola"]["mine"] is None
+for bad_cat, bad_nom in (("nope", "n1"), ("perola", "nope")):
+    try:
+        server.retro_vote_act("Alice", bad_cat, bad_nom); raise AssertionError((bad_cat, bad_nom))
+    except ValueError:
+        pass
+# HTTP checks against test server
+_rhttpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+_rport = _rhttpd.server_address[1]
+import threading as _thr
+_thr.Thread(target=_rhttpd.serve_forever, daemon=True).start()
+def _rreq(path, body=None, cookie=None, headers=None):
+    h = dict(headers or {})
+    if cookie: h["Cookie"] = f"biofut={cookie}"
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        h["Content-Type"] = "application/json"
+    rq = urllib.request.Request(f"http://127.0.0.1:{_rport}{path}", data, h)
+    try:
+        with urllib.request.urlopen(rq) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+pin0 = server.PIN; server.PIN = "123456"
+_ck_alice = server.sign("Alice", "127.0.0.1")
+_ck_tilde = server.sign("~Guest", "127.0.0.1")
+assert _rreq("/2026")[0] == 200 and b"Retrospectiva BioFut 2026" in _rreq("/retrospectiva")[1]
+assert _rreq("/api/retrospectiva")[0] == 200 and json.loads(_rreq("/api/retrospectiva")[1])["football"]["top_goals"][1]["name"] == "Membro oculto"
+assert _rreq("/api/retrospectiva/me")[0] == 403
+assert _rreq("/api/retrospectiva/me", cookie=_ck_tilde)[0] == 403
+assert _rreq("/api/retrospectiva/me", cookie=_ck_alice)[0] == 200 and json.loads(_rreq("/api/retrospectiva/me", cookie=_ck_alice)[1])["me"]["name"] == "Alice"
+assert _rreq("/api/retrospectiva/vote", {"cat": "perola", "nominee": "n1"})[0] == 403
+assert _rreq("/api/retrospectiva/vote", {"cat": "perola", "nominee": "n1"}, headers={"X-BioFut-Pin": "123456"})[0] == 403
+assert _rreq("/api/retrospectiva/vote", {"cat": "perola", "nominee": "n1"}, cookie=_ck_tilde)[0] == 403
+assert _rreq("/api/retrospectiva/vote", {"cat": "perola", "nominee": "n1"}, cookie=_ck_alice)[0] == 200
+assert json.loads(_rreq("/api/retrospectiva")[1])["voters_count"] == 1
+assert _rreq("/retro.js")[0] == 200 and _rreq("/retro.css")[0] == 200 and _rreq("/og/retro-2026.jpg")[0] == 200
+_rhttpd.shutdown()
+server.PIN = pin0
+server.RETRO_PUB, server.RETRO_ME, server.RETRO_VOTES, server.PROFILES = r_pub0, r_me0, r_votes0, r_prof0
 for k, v in real_sheet.items():
     setattr(S, k, v)
 print("ok")

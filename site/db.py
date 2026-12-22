@@ -9,7 +9,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 HERE = Path(__file__).parent
-SKIP = {"phones.json", "mensagens.json"}  # backup.sh leaves out the same: phone numbers, each member's own messages
+SKIP = {"phones.json", "mensagens.json", "retro2026_me.json", "retro2026_curated.json"}  # private/local-only files excluded from Postgres mirror
 SQL = """
 create table if not exists docs (name text primary key, doc jsonb not null, at timestamptz not null default now());
 drop view if exists balances, duelos, game_players, games, ledger, mercado_bets, mercados, bets cascade;
