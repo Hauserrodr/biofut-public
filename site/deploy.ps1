@@ -9,7 +9,7 @@
 #   (10-09: a 10-07 phones.json made Leo Saul "Victor" on the live site). List stats go through the review queue: listas.py --send.
 # The admin key for /admin (review queue) is made once in /etc/biofut.env as BIOFUT_ADMIN; read it with
 #   ssh -i $env:BIOFUT_SSH_KEY ubuntu@$env:BIOFUT_HOST_IP sudo grep BIOFUT_ADMIN /etc/biofut.env
-param([switch]$Check, [switch]$Wiki, [switch]$Data)
+param([switch]$Check, [switch]$Wiki, [switch]$Data, [switch]$Retro)
 $ErrorActionPreference = 'Stop'
 
 $Key    = $env:BIOFUT_SSH_KEY  # path to the server's ssh key
@@ -163,7 +163,7 @@ function Run-Ssh($cmd) {
 # 1. Files.
 Run-Ssh 'sudo mkdir -p /srv/biofut/data && sudo chown -R ubuntu:ubuntu /srv/biofut'
 $Files = @("$PSScriptRoot\server.py", "$PSScriptRoot\index.html", "$PSScriptRoot\wiki.html", "$PSScriptRoot\transparencia.html", "$PSScriptRoot\entrar.html", "$PSScriptRoot\admin.html", "$PSScriptRoot\transmitir.html", "$PSScriptRoot\aovivo.html", "$PSScriptRoot\sumula.py", "$PSScriptRoot\canon.py", "$PSScriptRoot\chat.py","$PSScriptRoot\glm.py", "$PSScriptRoot\costs.py", "$PSScriptRoot\sheet.py", "$PSScriptRoot\conferir.py", "$PSScriptRoot\lista.py", "$PSScriptRoot\backup.sh", "$PSScriptRoot\db.py",
-  "$PSScriptRoot\site.css", "$PSScriptRoot\site.js", "$PSScriptRoot\og.png", "$PSScriptRoot\logo.png", "$PSScriptRoot\robots.txt", "$PSScriptRoot\sitemap.xml", "$PSScriptRoot\push.py", "$PSScriptRoot\sw.js", "$PSScriptRoot\copa_art.jpg", "$PSScriptRoot\truco-v03.jpg", "$PSScriptRoot\corre.js", "$PSScriptRoot\ad-torres.png", "$PSScriptRoot\ad-baita.png", "$PSScriptRoot\ad-duplaface.png")
+  "$PSScriptRoot\site.css", "$PSScriptRoot\site.js", "$PSScriptRoot\retro.css", "$PSScriptRoot\retro.js", "$PSScriptRoot\og.png", "$PSScriptRoot\logo.png", "$PSScriptRoot\robots.txt", "$PSScriptRoot\sitemap.xml", "$PSScriptRoot\push.py", "$PSScriptRoot\sw.js", "$PSScriptRoot\copa_art.jpg", "$PSScriptRoot\truco-v03.jpg", "$PSScriptRoot\corre.js", "$PSScriptRoot\ad-torres.png", "$PSScriptRoot\ad-baita.png", "$PSScriptRoot\ad-duplaface.png")
 $Files += @(Get-ChildItem "$PSScriptRoot\copa_*.webp" | ForEach-Object { $_.FullName })  # #/copa art
 if (Test-Path $Json) { $Files += $Json } else { 'biofut.json not here: keeping the one on the server' }
 & scp -q -i $Key @Files "${Target}:/srv/biofut/"
@@ -173,6 +173,17 @@ if ($LASTEXITCODE) { 'og_copa.py failed: /copa keeps the images already on the s
     Run-Ssh 'mkdir -p /srv/biofut/og && rm -f /srv/biofut/og/copa-*.jpg /srv/biofut/og/story-*.jpg'
     & scp -q -i $Key @(Get-ChildItem "$PSScriptRoot\og\copa-*.jpg", "$PSScriptRoot\og\story-*.jpg" | ForEach-Object { $_.FullName }) "${Target}:/srv/biofut/og/"
     if ($LASTEXITCODE) { throw "scp og failed ($LASTEXITCODE)" }
+}
+if (Test-Path "$PSScriptRoot\og\retro-2026.jpg") {
+    Run-Ssh 'mkdir -p /srv/biofut/og'
+    & scp -q -i $Key "$PSScriptRoot\og\retro-2026.jpg" "${Target}:/srv/biofut/og/"
+    if ($LASTEXITCODE) { throw "scp og retro failed ($LASTEXITCODE)" }
+}
+$RetroFiles = @(@('retro2026.json', 'retro2026_me.json') | Where-Object { $Retro } | ForEach-Object { "$PSScriptRoot\data\$_" } | Where-Object { Test-Path $_ })
+if ($RetroFiles) {
+    & scp -q -i $Key @RetroFiles "${Target}:/srv/biofut/data/"
+    if ($LASTEXITCODE) { throw "scp retro data failed ($LASTEXITCODE)" }
+    "retro: $($RetroFiles.Count) files uploaded (votes untouched)"
 }
 $Extra =@(@('phones.json', 'mensagens.json') | Where-Object { $Data } | ForEach-Object { "$PSScriptRoot\data\$_" } | Where-Object { Test-Path $_ })  # @(): one file would splat as characters
 if ($Extra) {

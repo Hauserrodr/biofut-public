@@ -78,6 +78,18 @@ def copa_page(now=None):
 <meta property="og:image" content="https://biofut.h-brain.org/{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://biofut.h-brain.org/copa"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=/#/copa"></head><body><script>location.replace("/#/copa")</script><a href="/#/copa">Ver a Copa</a></body></html>""".encode()
+
+
+def retro_page():
+    """/2026 and /retrospectiva: OG preview card pointing straight to #/retrospectiva."""
+    title = "Retrospectiva BioFut 2026: Pérolas do Ano e Prêmios"
+    desc = "42 jogos, 25 mil mensagens, as pérolas do grupo, seu BioFut 2026 e a votação oficial dos Prêmios 2026."
+    img = "og/retro-2026.jpg" if (HERE / "og" / "retro-2026.jpg").exists() else "og.png"
+    return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{title}</title>
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://biofut.h-brain.org/{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://biofut.h-brain.org/2026"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0;url=/#/retrospectiva"></head><body><script>location.replace("/#/retrospectiva")</script><a href="/#/retrospectiva">Ver a Retrospectiva 2026</a></body></html>""".encode()
 WELCOME = DECK * CARD_MIN  # coins everyone starts with: enough for a minimal deck (Gab, 2026-10-13), the stats coins come on top
 DUEL_WIN = 0.0001  # coins per Duelo won (Gab: "0.0001 (yes)")
 PLAY, LEAVE = 3, 1  # coins for playing a match, coins for leaving the list after confirming (Gab, 2026-10-14)
@@ -138,6 +150,9 @@ PIX_BONUS = 10  # coins for paying the Pix on the game's night (Gab, 2026-10-20)
 VOTES = WIKI / "votes.json"  # "f:<feedback id>" -> {user: 1 | -1} (concordo / discordo), "b:<bit id>" -> {user: 1..5} (graça)
 CANON_PAGES, CANON_FACTS = WIKI / "canon.json", WIKI / "canon.jsonl"  # !canon in the group: pages (members only) and the facts
 LEADS = WIKI / "leads.json"  # slug -> media file: the main photo a member proposed and staff approved (kind "foto")
+RETRO_PUB = HERE / "data" / "retro2026.json"
+RETRO_ME = HERE / "data" / "retro2026_me.json"
+RETRO_VOTES = HERE / "data" / "retro_votes_2026.json"
 HIDDEN = "esta pessoa escolheu não aparecer, respeitamos a privacidade de cada um"
 MSGS = HERE / "data" / "mensagens.json"  # phones.py: each member's own group messages, served only to them (#/eu)
 FEEDBACK = HERE / "data" / "feedback.jsonl"  # members' ideas and bug reports from #/eu; Gab reads them in /admin, Ideias
@@ -2124,6 +2139,141 @@ def hide_names(listas, hidden):
     return listas
 
 
+# --- Retrospectiva 2026: public story/perolas/nominees + member-only personal card + live voting --------
+
+def load_retro_votes():
+    if not RETRO_VOTES.exists():
+        return {}
+    try:
+        raw = json.loads(RETRO_VOTES.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except (ValueError, OSError):
+        return {}
+
+
+def retro_tallies(pub, votes, user=None):
+    tallies = {}
+    voters = set()
+    for cat in pub.get("awards") or []:
+        cid = cat["id"]
+        valid = {n["id"] for n in cat.get("nominees") or []}
+        vmap = {u: nid for u, nid in (votes.get(cid) or {}).items() if nid in valid}
+        voters.update(vmap)
+        counts = {n["id"]: 0 for n in cat.get("nominees") or []}
+        for nid in vmap.values():
+            counts[nid] += 1
+        tallies[cid] = {
+            "counts": counts,
+            "total": len(vmap),
+            "mine": vmap.get(user) if user else None,
+        }
+    return tallies, len(voters)
+
+
+def _mask_retro_names(obj, hidden):
+    """Mask player names opted out via profiles.json['hide'] across public Retrospectiva fields."""
+    if not hidden:
+        return obj
+    mask = lambda n: "Membro oculto" if isinstance(n, str) and n in hidden else n
+
+    def walk(node):
+        if isinstance(node, list):
+            return [walk(x) for x in node]
+        if isinstance(node, dict):
+            out = {}
+            for k, v in node.items():
+                if k in ("name", "who", "captain", "quote_who") and isinstance(v, str):
+                    out[k] = mask(v)
+                elif k == "cast" and isinstance(v, list):
+                    out[k] = [mask(x) for x in v]
+                else:
+                    out[k] = walk(v)
+            return out
+        return node
+
+    return walk(obj)
+
+
+def retro_public_view(user=None):
+    if not RETRO_PUB.exists():
+        return {"ready": False, "logged_in": bool(user), "user": user}
+    pub = json.loads(RETRO_PUB.read_text(encoding="utf-8"))
+    profs = load_profiles()
+    hidden = {n for n, p in profs.items() if p.get("hide") and n != user}
+    if hidden:
+        pub = _mask_retro_names(pub, hidden)
+    with LOCK:
+        votes = load_retro_votes()
+    tallies, voters_count = retro_tallies(pub, votes, user)
+    pub["ready"] = True
+    pub["tallies"] = tallies
+    pub["voters_count"] = voters_count
+    pub["logged_in"] = bool(user and not user.startswith("~"))
+    pub["user"] = user
+    return pub
+
+
+def retro_me_view(user):
+    if not RETRO_ME.exists():
+        return {"user": user, "found": False, "me": None, "my_votes": {}}
+    raw = json.loads(RETRO_ME.read_text(encoding="utf-8"))
+    members = raw.get("members") or {}
+    aliases = {**(raw.get("aliases") or {}), **(name_fixes()[0] or {})}
+    key = user
+    for _ in range(4):
+        if key in members:
+            break
+        nxt = aliases.get(key)
+        if not nxt or nxt == key:
+            break
+        key = nxt
+    entry = members.get(key)
+    if entry:
+        entry = json.loads(json.dumps(entry))
+        with LOCK:
+            st = load_state()
+        base = base_of(st, DATA)
+        bal = balance(st, base, user)
+        entry.setdefault("arcade", {})
+        entry["arcade"]["balance"] = bal
+        if key in (st.get("cards") or {}):
+            entry["arcade"]["cards"] = len(st["cards"][key])
+        elif user in (st.get("cards") or {}):
+            entry["arcade"]["cards"] = len(st["cards"][user])
+        c = (st.get("corre") or {}).get(user) or (st.get("corre") or {}).get(key)
+        if isinstance(c, dict):
+            entry["arcade"]["corre_best"] = max(int(entry["arcade"].get("corre_best") or 0), int(c.get("best") or 0))
+            entry["arcade"]["corre_runs"] = max(int(entry["arcade"].get("corre_runs") or 0), int(c.get("runs") or 0))
+    with LOCK:
+        votes = load_retro_votes()
+    my_votes = {cid: vmap[user] for cid, vmap in votes.items() if isinstance(vmap, dict) and user in vmap}
+    return {"user": user, "found": bool(entry), "me": entry, "my_votes": my_votes}
+
+
+def retro_vote_act(user, cat_id, nominee_id):
+    if not RETRO_PUB.exists():
+        raise ValueError("retrospectiva ainda não publicada")
+    pub = json.loads(RETRO_PUB.read_text(encoding="utf-8"))
+    cat = next((c for c in pub.get("awards") or [] if c.get("id") == cat_id), None)
+    if not cat:
+        raise ValueError("categoria inválida")
+    nominee_id = str(nominee_id or "").strip()
+    valid = {n["id"] for n in cat.get("nominees") or []}
+    if nominee_id and nominee_id not in valid:
+        raise ValueError("indicado inválido")
+    with LOCK:
+        votes = load_retro_votes()
+        bucket = votes.setdefault(cat_id, {})
+        if not nominee_id:
+            bucket.pop(user, None)
+        else:
+            bucket[user] = nominee_id
+        write_json(RETRO_VOTES, votes, 1)
+    tallies, voters_count = retro_tallies(pub, votes, user)
+    my_votes = {cid: vmap[user] for cid, vmap in votes.items() if isinstance(vmap, dict) and user in vmap}
+    return {"ok": True, "cat": cat_id, "nominee": nominee_id, "tallies": tallies, "voters_count": voters_count, "my_votes": my_votes}
+
+
 def apply_wiki(payload, member, public):
     """Bits in and out per page, on both site files. Bits no page uses are dropped, so the wiki stays capped."""
     for d in (member, public):
@@ -3428,6 +3578,14 @@ class Handler(SimpleHTTPRequestHandler):
             return super().do_GET()
         if path == "/copa":
             return self.send_private(copa_page(), "text/html; charset=utf-8", "public, max-age=3600")  # the countdown changes once a day
+        if path in ("/2026", "/retrospectiva"):
+            return self.send_private(retro_page(), "text/html; charset=utf-8", "public, max-age=3600")
+        if path == "/api/retrospectiva":
+            return self.send_private(json.dumps(retro_public_view(user), ensure_ascii=False).encode(), "application/json; charset=utf-8", "no-cache")
+        if path == "/api/retrospectiva/me":
+            if not user or user.startswith("~"):
+                return self.send_json({"error": "entre com seu WhatsApp para ver o Seu BioFut 2026"}, 403)
+            return self.send_private(json.dumps(retro_me_view(user), ensure_ascii=False).encode(), "application/json; charset=utf-8", "private, no-store")
         if path == "/api/wiki":
             f = WIKI / ("member.json" if user else "public.json")
             if not f.exists():
@@ -3567,7 +3725,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if retry_list(st):
                     save_state(st)
                 return self.send_json(public_state(st))
-        if not (path in ("/", "/index.html", "/site.css", "/site.js", "/og.png", "/logo.png", "/robots.txt", "/sitemap.xml", "/sw.js", "/copa_art.jpg", "/truco-v03.jpg", "/corre.js", "/ad-torres.png", "/ad-baita.png", "/ad-duplaface.png", "/copa_logo.webp", "/copa_gill.svg", "/copa_axo.svg", "/copa_time_800.webp", "/copa_time_1200.webp", "/copa_time_1600.webp", "/copa_rib_teal.webp", "/copa_rib_magenta.webp", "/copa_rib_green.webp", "/copa_rib_indigo.webp", "/copa_rib_gold.webp", "/copa_rib_magenta2.webp", "/copa_rib_teal2.webp", "/copa_rib_swoosh.webp") or re.fullmatch(r"/og/(copa|story)-\d{1,3}\.jpg", path) or path.startswith("/data/photos/") and ".." not in path):
+        if not (path in ("/", "/index.html", "/site.css", "/site.js", "/retro.css", "/retro.js", "/og.png", "/og/retro-2026.jpg", "/logo.png", "/robots.txt", "/sitemap.xml", "/sw.js", "/copa_art.jpg", "/truco-v03.jpg", "/corre.js", "/ad-torres.png", "/ad-baita.png", "/ad-duplaface.png", "/copa_logo.webp", "/copa_gill.svg", "/copa_axo.svg", "/copa_time_800.webp", "/copa_time_1200.webp", "/copa_time_1600.webp", "/copa_rib_teal.webp", "/copa_rib_magenta.webp", "/copa_rib_green.webp", "/copa_rib_indigo.webp", "/copa_rib_gold.webp", "/copa_rib_magenta2.webp", "/copa_rib_teal2.webp", "/copa_rib_swoosh.webp") or re.fullmatch(r"/og/(copa|story)-\d{1,3}\.jpg", path) or path.startswith("/data/photos/") and ".." not in path):
             return self.send_error(404)
         self.path = path
         return super().do_GET()
@@ -3812,6 +3970,10 @@ class Handler(SimpleHTTPRequestHandler):
                                        "text": str(body.get("text") or "").strip()[:1000], "user": user, "fotos": fotos,
                                        **({"games": [sumula_of(g)]} if g in played else {})}})  # a site game: edit the copy, it replaces game n
                 return self.send_json({"ok": True})
+            if action == "retrospectiva/vote":
+                if not user or user.startswith("~"):
+                    return self.send_json({"error": "entre com seu WhatsApp para votar nos Prêmios 2026"}, 403)
+                return self.send_json(retro_vote_act(user, str(body.get("cat") or ""), body.get("nominee", "")))
             if action == "vote":  # concordo/discordo on a report ("f:<id>", ±1), how funny a wiki bit is ("b:<id>", 1-5), a Copa idea ("c:<n>", 1-3); 0 takes it back
                 key, v = str(body.get("key") or ""), body.get("v")
                 if not user or not re.fullmatch(r"[fbc]:[\w#.-]{1,60}", key) or type(v) is not int or not (
