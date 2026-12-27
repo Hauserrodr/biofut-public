@@ -1731,6 +1731,33 @@ assert _rreq("/api/retrospectiva/vote", {"cat": "perola", "nominee": "n1"}, cook
 assert _rreq("/api/retrospectiva/vote", {"cat": "perola", "nominee": "n1"}, cookie=_ck_alice)[0] == 200
 assert json.loads(_rreq("/api/retrospectiva")[1])["voters_count"] == 1
 assert _rreq("/retro.js")[0] == 200 and _rreq("/retro.css")[0] == 200 and _rreq("/og/retro-2026.jpg")[0] == 200
+# BioGrid: OG page, anonymous play without PIN, member score/streak + idempotency, hide masking, static allowlist
+grid0 = server.GRID
+server.GRID = tmp / "grid.json"
+og_grid = server.grid_page().decode()
+assert "BioGrid" in og_grid and "/#/grid" in og_grid
+assert _rreq("/grid")[0] == 200 and b"BioGrid" in _rreq("/grid")[1]
+assert _rreq("/grid.js")[0] == 200 and _rreq("/grid.css")[0] == 200
+gv0 = json.loads(_rreq("/api/grid")[1])
+assert gv0["plays"] == 0 and gv0["today"] == [] and gv0["ranking"] == []
+today_g = server.grid_today()
+# Anonymous visitor can submit without PIN; updates plays/picks only, not member boards
+st_anon, b_anon = _rreq("/api/grid", {"day": today_g, "score": 6, "rarity": 380, "picks": ["Alice", "", "Bob", "", "", "", "", "", ""]})
+assert st_anon == 200, b_anon
+gv1 = json.loads(b_anon)
+assert gv1["plays"] == 1 and gv1["picks"]["0"]["Alice"] == 1 and gv1["today"] == [] and gv1["ranking"] == []
+# Logged-in member score + duplicate idempotency + hide masking
+_ck_hid = server.sign("HiddenGuy", "127.0.0.1")
+st_m1, b_m1 = _rreq("/api/grid", {"day": today_g, "score": 9, "rarity": 140, "picks": ["Alice", "Bob", "HiddenGuy", "A", "B", "C", "D", "E", "F"]}, cookie=_ck_hid)
+assert st_m1 == 200, b_m1
+st_m2, _ = _rreq("/api/grid", {"day": today_g, "score": 5, "rarity": 500, "picks": ["", "", "", "", "", "", "", "", ""]}, cookie=_ck_hid)
+assert st_m2 == 200
+gv2 = json.loads(_rreq("/api/grid")[1])  # anonymous view masks HiddenGuy
+assert gv2["plays"] == 2 and gv2["today"][0]["name"] == "Membro oculto" and gv2["today"][0]["score"] == 9
+assert gv2["ranking"][0]["name"] == "Membro oculto" and gv2["ranking"][0]["perfect"] == 1 and gv2["ranking"][0]["streak"] == 1
+assert gv2["picks"]["2"]["Membro oculto"] == 1
+assert json.loads(_rreq("/api/grid", cookie=_ck_hid)[1])["today"][0]["name"] == "HiddenGuy"
+server.GRID = grid0
 _rhttpd.shutdown()
 server.PIN = pin0
 server.RETRO_PUB, server.RETRO_ME, server.RETRO_VOTES, server.PROFILES = r_pub0, r_me0, r_votes0, r_prof0

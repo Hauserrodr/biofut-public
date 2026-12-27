@@ -90,6 +90,17 @@ def retro_page():
 <meta property="og:image" content="https://biofut.h-brain.org/{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://biofut.h-brain.org/2026"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=/#/retrospectiva"></head><body><script>location.replace("/#/retrospectiva")</script><a href="/#/retrospectiva">Ver a Retrospectiva 2026</a></body></html>""".encode()
+
+
+def grid_page():
+    """/grid: OG preview card redirecting to #/grid."""
+    title = "BioGrid: o grid 3×3 diário do BioFut"
+    desc = "9 jogadores, 300+ jogos desde 2019, raridade ao vivo e resultado pronto pro grupo."
+    return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{title}</title>
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://biofut.h-brain.org/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://biofut.h-brain.org/grid"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0;url=/#/grid"></head><body><script>location.replace("/#/grid")</script><a href="/#/grid">Jogar o BioGrid</a></body></html>""".encode()
 WELCOME = DECK * CARD_MIN  # coins everyone starts with: enough for a minimal deck (Gab, 2026-10-13), the stats coins come on top
 DUEL_WIN = 0.0001  # coins per Duelo won (Gab: "0.0001 (yes)")
 PLAY, LEAVE = 3, 1  # coins for playing a match, coins for leaving the list after confirming (Gab, 2026-10-14)
@@ -153,6 +164,7 @@ LEADS = WIKI / "leads.json"  # slug -> media file: the main photo a member propo
 RETRO_PUB = HERE / "data" / "retro2026.json"
 RETRO_ME = HERE / "data" / "retro2026_me.json"
 RETRO_VOTES = HERE / "data" / "retro_votes_2026.json"
+GRID = HERE / "data" / "grid.json"
 HIDDEN = "esta pessoa escolheu não aparecer, respeitamos a privacidade de cada um"
 MSGS = HERE / "data" / "mensagens.json"  # phones.py: each member's own group messages, served only to them (#/eu)
 FEEDBACK = HERE / "data" / "feedback.jsonl"  # members' ideas and bug reports from #/eu; Gab reads them in /admin, Ideias
@@ -456,7 +468,7 @@ def duel_deal(state, user, cards, mode, name, day):
     return {"mode": mode, "day": day, "ace": cards[0]["name"], "you": deck[:5], "cpu": deck[5:10], "log": []}
 
 
-GAMES = {"corre", "duelo", "truco"}  # the POSTs a visitor may make
+GAMES = {"corre", "duelo", "truco", "grid"}  # the POSTs a visitor may make
 SOMBRAS, SOMBRAS_MAX = "Sombras", 300  # visitors who play without logging in: one name in the rankings, no coins (2026-10-30)
 
 
@@ -2274,6 +2286,135 @@ def retro_vote_act(user, cat_id, nominee_id):
     return {"ok": True, "cat": cat_id, "nominee": nominee_id, "tallies": tallies, "voters_count": voters_count, "my_votes": my_votes}
 
 
+def load_grid():
+    try:
+        d = json.loads(GRID.read_text(encoding="utf-8")) if GRID.exists() else {}
+    except (OSError, ValueError):
+        d = {}
+    if not isinstance(d, dict):
+        d = {}
+    d.setdefault("days", {})
+    d.setdefault("members", {})
+    return d
+
+
+def grid_today(now=None):
+    return time.strftime("%Y-%m-%d", time.gmtime((now or time.time()) - 3 * 3600))
+
+
+def _prev_day(day):
+    try:
+        return time.strftime("%Y-%m-%d", time.gmtime(time.mktime(time.strptime(day, "%Y-%m-%d")) - 86400))
+    except ValueError:
+        return ""
+
+
+def grid_view(user=None, day=None, now=None):
+    day = day or grid_today(now)
+    with LOCK:
+        data = load_grid()
+    profs = load_profiles()
+    hidden = {n for n, p in profs.items() if p.get("hide") and n != user}
+    mask = lambda n: "Membro oculto" if n in hidden else n
+    d = data.get("days", {}).get(day) or {}
+    plays = int(d.get("plays") or 0)
+    raw_picks = d.get("picks") or {}
+    picks = {}
+    for cell_k, cmap in raw_picks.items():
+        if isinstance(cmap, dict):
+            masked_c = {}
+            for name, cnt in cmap.items():
+                mk = mask(name)
+                masked_c[mk] = masked_c.get(mk, 0) + int(cnt or 0)
+            picks[str(cell_k)] = masked_c
+    today = []
+    for name, s in (d.get("scores") or {}).items():
+        if isinstance(s, dict):
+            today.append({"name": mask(name), "score": int(s.get("score") or 0), "rarity": int(s.get("rarity") or 900), "at": int(s.get("at") or 0), "me": name == user})
+    today.sort(key=lambda x: (-x["score"], x["rarity"], x["at"]))
+    ranking = []
+    for name, m in (data.get("members") or {}).items():
+        if isinstance(m, dict):
+            ranking.append({
+                "name": mask(name),
+                "played": int(m.get("played") or 0),
+                "perfect": int(m.get("perfect") or 0),
+                "best_score": int(m.get("best_score") or 0),
+                "best_rarity": int(m.get("best_rarity") or 900),
+                "streak": int(m.get("streak") or 0),
+                "best_streak": int(m.get("best_streak") or 0),
+                "me": name == user,
+            })
+    ranking.sort(key=lambda x: (-x["perfect"], -x["best_score"], x["best_rarity"], -x["played"], x["name"]))
+    me = None
+    if user and not user.startswith("~"):
+        ms = (data.get("members") or {}).get(user)
+        ts = (d.get("scores") or {}).get(user)
+        me = {
+            "today": ts if isinstance(ts, dict) else None,
+            "stats": ms if isinstance(ms, dict) else None,
+        }
+    return {"day": day, "plays": plays, "picks": picks, "today": today[:25], "ranking": ranking[:25], "me": me}
+
+
+def grid_act(user, body, now=None):
+    now = now or time.time()
+    today_s = grid_today(now)
+    yest_s = grid_today(now - 86400)
+    day = str(body.get("day") or today_s).strip()
+    if day not in (today_s, yest_s):
+        raise ValueError("dia do BioGrid inválido")
+    score = body.get("score")
+    rarity = body.get("rarity")
+    raw_picks = body.get("picks")
+    if type(score) is not int or not 0 <= score <= 9:
+        raise ValueError("placar inválido")
+    if type(rarity) is not int or not 0 <= rarity <= 900:
+        raise ValueError("raridade inválida")
+    if not isinstance(raw_picks, list) or len(raw_picks) != 9:
+        raise ValueError("respostas inválidas")
+    clean_picks = []
+    for item in raw_picks:
+        if item in (None, ""):
+            clean_picks.append("")
+        else:
+            clean_picks.append(str(item).strip()[:30])
+    is_member = bool(user) and not user.startswith("~")
+    with LOCK:
+        data = load_grid()
+        d = data["days"].setdefault(day, {"plays": 0, "picks": {}, "scores": {}})
+        d.setdefault("picks", {})
+        d.setdefault("scores", {})
+        if is_member and user in d["scores"]:
+            return grid_view(user, day, now)
+        d["plays"] = int(d.get("plays") or 0) + 1
+        for i, p in enumerate(clean_picks):
+            if not p:
+                continue
+            bucket = d["picks"].setdefault(str(i), {})
+            bucket[p] = int(bucket.get(p) or 0) + 1
+        if is_member:
+            d["scores"][user] = {"score": score, "rarity": rarity, "at": int(now)}
+            m = data["members"].setdefault(user, {"played": 0, "perfect": 0, "best_score": 0, "best_rarity": 900, "streak": 0, "best_streak": 0, "last_day": ""})
+            m["played"] = int(m.get("played") or 0) + 1
+            if score == 9:
+                m["perfect"] = int(m.get("perfect") or 0) + 1
+            prev_best = int(m.get("best_score") or 0)
+            prev_rar = int(m.get("best_rarity") or 900)
+            if score > prev_best or (score == prev_best and rarity < prev_rar):
+                m["best_score"] = score
+                m["best_rarity"] = rarity
+            prev_day = _prev_day(day)
+            if m.get("last_day") == prev_day:
+                m["streak"] = int(m.get("streak") or 0) + 1
+            elif m.get("last_day") != day:
+                m["streak"] = 1
+            m["best_streak"] = max(int(m.get("best_streak") or 0), int(m["streak"]))
+            m["last_day"] = day
+        write_json(GRID, data, 1)
+    return grid_view(user, day, now)
+
+
 def apply_wiki(payload, member, public):
     """Bits in and out per page, on both site files. Bits no page uses are dropped, so the wiki stays capped."""
     for d in (member, public):
@@ -3580,6 +3721,10 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_private(copa_page(), "text/html; charset=utf-8", "public, max-age=3600")  # the countdown changes once a day
         if path in ("/2026", "/retrospectiva"):
             return self.send_private(retro_page(), "text/html; charset=utf-8", "public, max-age=3600")
+        if path == "/grid":
+            return self.send_private(grid_page(), "text/html; charset=utf-8", "public, max-age=3600")
+        if path == "/api/grid":
+            return self.send_private(json.dumps(grid_view(user), ensure_ascii=False).encode(), "application/json; charset=utf-8", "no-cache")
         if path == "/api/retrospectiva":
             return self.send_private(json.dumps(retro_public_view(user), ensure_ascii=False).encode(), "application/json; charset=utf-8", "no-cache")
         if path == "/api/retrospectiva/me":
@@ -3725,7 +3870,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if retry_list(st):
                     save_state(st)
                 return self.send_json(public_state(st))
-        if not (path in ("/", "/index.html", "/site.css", "/site.js", "/retro.css", "/retro.js", "/og.png", "/og/retro-2026.jpg", "/logo.png", "/robots.txt", "/sitemap.xml", "/sw.js", "/copa_art.jpg", "/truco-v03.jpg", "/corre.js", "/ad-torres.png", "/ad-baita.png", "/ad-duplaface.png", "/copa_logo.webp", "/copa_gill.svg", "/copa_axo.svg", "/copa_time_800.webp", "/copa_time_1200.webp", "/copa_time_1600.webp", "/copa_rib_teal.webp", "/copa_rib_magenta.webp", "/copa_rib_green.webp", "/copa_rib_indigo.webp", "/copa_rib_gold.webp", "/copa_rib_magenta2.webp", "/copa_rib_teal2.webp", "/copa_rib_swoosh.webp") or re.fullmatch(r"/og/(copa|story)-\d{1,3}\.jpg", path) or path.startswith("/data/photos/") and ".." not in path):
+        if not (path in ("/", "/index.html", "/site.css", "/site.js", "/retro.css", "/retro.js", "/grid.css", "/grid.js", "/og.png", "/og/retro-2026.jpg", "/logo.png", "/robots.txt", "/sitemap.xml", "/sw.js", "/copa_art.jpg", "/truco-v03.jpg", "/corre.js", "/ad-torres.png", "/ad-baita.png", "/ad-duplaface.png", "/copa_logo.webp", "/copa_gill.svg", "/copa_axo.svg", "/copa_time_800.webp", "/copa_time_1200.webp", "/copa_time_1600.webp", "/copa_rib_teal.webp", "/copa_rib_magenta.webp", "/copa_rib_green.webp", "/copa_rib_indigo.webp", "/copa_rib_gold.webp", "/copa_rib_magenta2.webp", "/copa_rib_teal2.webp", "/copa_rib_swoosh.webp") or re.fullmatch(r"/og/(copa|story)-\d{1,3}\.jpg", path) or path.startswith("/data/photos/") and ".." not in path):
             return self.send_error(404)
         self.path = path
         return super().do_GET()
@@ -3974,6 +4119,8 @@ class Handler(SimpleHTTPRequestHandler):
                 if not user or user.startswith("~"):
                     return self.send_json({"error": "entre com seu WhatsApp para votar nos Prêmios 2026"}, 403)
                 return self.send_json(retro_vote_act(user, str(body.get("cat") or ""), body.get("nominee", "")))
+            if action == "grid":
+                return self.send_json(grid_act(user, body))
             if action == "vote":  # concordo/discordo on a report ("f:<id>", ±1), how funny a wiki bit is ("b:<id>", 1-5), a Copa idea ("c:<n>", 1-3); 0 takes it back
                 key, v = str(body.get("key") or ""), body.get("v")
                 if not user or not re.fullmatch(r"[fbc]:[\w#.-]{1,60}", key) or type(v) is not int or not (
