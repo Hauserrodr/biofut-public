@@ -1,4 +1,4 @@
-# Deploy the BioFut site to the Oracle A1 as https://biofut.h-brain.org.
+﻿# Deploy the BioFut site to the Oracle A1 as https://biofut.h-brain.org.
 # Run:   powershell -ExecutionPolicy Bypass -File D:\dev\BDSMA\site\deploy.ps1
 # Check: ... deploy.ps1 -Check   (prints the server-side script, changes nothing)
 # Re-running is safe: it re-uploads the code and keeps the PIN and data/ (sign-ups, photos, wiki reports).
@@ -163,7 +163,7 @@ function Run-Ssh($cmd) {
 # 1. Files.
 Run-Ssh 'sudo mkdir -p /srv/biofut/data && sudo chown -R ubuntu:ubuntu /srv/biofut'
 $Files = @("$PSScriptRoot\server.py", "$PSScriptRoot\index.html", "$PSScriptRoot\wiki.html", "$PSScriptRoot\transparencia.html", "$PSScriptRoot\entrar.html", "$PSScriptRoot\admin.html", "$PSScriptRoot\transmitir.html", "$PSScriptRoot\aovivo.html", "$PSScriptRoot\sumula.py", "$PSScriptRoot\canon.py", "$PSScriptRoot\chat.py","$PSScriptRoot\glm.py", "$PSScriptRoot\costs.py", "$PSScriptRoot\sheet.py", "$PSScriptRoot\conferir.py", "$PSScriptRoot\lista.py", "$PSScriptRoot\backup.sh", "$PSScriptRoot\db.py",
-  "$PSScriptRoot\site.css", "$PSScriptRoot\site.js", "$PSScriptRoot\retro.css", "$PSScriptRoot\retro.js", "$PSScriptRoot\og.png", "$PSScriptRoot\logo.png", "$PSScriptRoot\robots.txt", "$PSScriptRoot\sitemap.xml", "$PSScriptRoot\push.py", "$PSScriptRoot\sw.js", "$PSScriptRoot\copa_art.jpg", "$PSScriptRoot\truco-v03.jpg", "$PSScriptRoot\corre.js", "$PSScriptRoot\ad-torres.png", "$PSScriptRoot\ad-baita.png", "$PSScriptRoot\ad-duplaface.png")
+  "$PSScriptRoot\site.css", "$PSScriptRoot\site.js", "$PSScriptRoot\retro.css", "$PSScriptRoot\retro.js", "$PSScriptRoot\grid.css", "$PSScriptRoot\grid.js", "$PSScriptRoot\og.png", "$PSScriptRoot\logo.png", "$PSScriptRoot\robots.txt", "$PSScriptRoot\sitemap.xml", "$PSScriptRoot\push.py", "$PSScriptRoot\sw.js", "$PSScriptRoot\copa_art.jpg", "$PSScriptRoot\truco-v03.jpg", "$PSScriptRoot\corre.js", "$PSScriptRoot\ad-torres.png", "$PSScriptRoot\ad-baita.png", "$PSScriptRoot\ad-duplaface.png")
 $Files += @(Get-ChildItem "$PSScriptRoot\copa_*.webp" | ForEach-Object { $_.FullName })  # #/copa art
 if (Test-Path $Json) { $Files += $Json } else { 'biofut.json not here: keeping the one on the server' }
 & scp -q -i $Key @Files "${Target}:/srv/biofut/"

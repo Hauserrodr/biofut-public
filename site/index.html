@@ -18,6 +18,8 @@
 <link rel="stylesheet" href="/site.css?v=20261111">
 <link rel="stylesheet" href="/retro.css?v=20261222">
 <script src="/retro.js?v=20261222" defer></script>
+<link rel="stylesheet" href="/grid.css?v=20261226">
+<script src="/grid.js?v=20261226" defer></script>
 <style>#bell{position:relative;font-size:16px;line-height:1}#bell i{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}#newsDlg ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}#newsDlg li small{color:var(--mut)}</style>
 <style>/* launch gift: 3D BioFut coins raining (CSS only) */
 .rain{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden;perspective:700px}
@@ -2272,6 +2274,7 @@ function bindPush() {
 
 // ---------- Novidades: 🔔 in the header; newest first, seen-state and visited routes in localStorage ----------
 const NEWS = [  // d = ISO date, h = route (or full URL), t = text
+  {d: "2026-12-26", h: "#/grid", t: "BioGrid no ar: o grid 3×3 diário do BioFut com os 300+ jogos da história. Teste sua memória, ache raridades e compartilhe no grupo."},
   {d: "2026-12-22", h: "#/retrospectiva", t: "Retrospectiva BioFut 2026 no ar: pérolas do ano, seu BioFut pessoal com cartão 9:16 e votação aberta dos Prêmios 2026."},
   {d: "2026-12-14", h: "#/copa", t: "SuperCopa 2026: Axolotes campeões. Veja o pódio e as fotos da Copa: a primeira fase custa R$ 15 por foto e mais de 60 fotos das finais, do pódio e dos times estão de graça."},
   {d: "2026-10-30", h: "#/corre", t: "Corre, Saul!: leve o Saul até o Planet antes das 18:30. Pule, deslize, chute, encare o BioFut King, ganhe moedas e suba no ranking do dia."},
@@ -2315,6 +2318,7 @@ function render() {
     planilha: [pagePlanilha, bindPlanilha], radio: [pageRadio, bindRadio], duelo: [() => pageDuelo(name), bindDuelo], deck: [pageDeck, bindDeck], eu: [pageEu, bindEu], truco: [pageTruco, bindTruco], corre: [pageCorre, bindCorre],
     retrospectiva: [() => window.BioFutRetro ? window.BioFutRetro.page() : '<div class="skel"></div>', () => window.BioFutRetro && window.BioFutRetro.bind()],
     "2026": [() => window.BioFutRetro ? window.BioFutRetro.page() : '<div class="skel"></div>', () => window.BioFutRetro && window.BioFutRetro.bind()],
+    grid: [() => window.BioFutGrid ? window.BioFutGrid.page() : '<div class="skel"></div>', () => window.BioFutGrid && window.BioFutGrid.bind()],
   };
   const [view, bind] = pages[page ?? ""] || pages[""];
   app.innerHTML = view();
@@ -2322,7 +2326,7 @@ function render() {
   bind && bind();
   bindPush();
   const r = $("#radio"); r.hidden = page !== "radio" && !r.dataset.played; r.classList.toggle("mini", page !== "radio");
-  document.title = [{jogador: name, jogo: "Jogo da semana", tabela: "Tabela", jogos: "Jogos", cartas: "Cartas", biobet: "BioBet", resenha: "Resenha", apoie: "Apoie", copa: copaPost() ? "SuperCopa 2026: Axolotes campeões" : "Copa", historia: "História das copas", planilha: "Planilha", radio: "Rádio", duelo: "Duelo", deck: "Meu deck", eu: "Sua página", truco: "BioTruco", corre: "Corre, Saul!", retrospectiva: "Retrospectiva 2026", "2026": "Retrospectiva 2026"}[page], "BioFut"].filter(Boolean).join(" · ");  // unknown route: plain BioFut
+  document.title = [{jogador: name, jogo: "Jogo da semana", tabela: "Tabela", jogos: "Jogos", cartas: "Cartas", biobet: "BioBet", resenha: "Resenha", apoie: "Apoie", copa: copaPost() ? "SuperCopa 2026: Axolotes campeões" : "Copa", historia: "História das copas", planilha: "Planilha", radio: "Rádio", duelo: "Duelo", deck: "Meu deck", eu: "Sua página", truco: "BioTruco", corre: "Corre, Saul!", grid: "BioGrid", retrospectiva: "Retrospectiva 2026", "2026": "Retrospectiva 2026"}[page], "BioFut"].filter(Boolean).join(" · ");  // unknown route: plain BioFut
   if (same) scrollTo(0, y); else scrollTo(0, 0);
 }
 addEventListener("hashchange", render);
@@ -2349,8 +2353,8 @@ function insta() {  // once per browser, after the gift (if any)
   store.set("bfInsta", "1"); $("#instaGo").href = IG_REEL; $("#instaGo").onclick = () => $("#instaDlg").close();
   $("#instaDlg").addEventListener("close", trucoNews, {once: true}); $("#instaDlg").showModal();
 }
-function offGame(fn) {  // launch popups wait until the player leaves Corre or Retrospectiva: a modal mid-run or over the Story takes the keyboard away
-  return /^#\/(corre|retrospectiva|2026)(\/|\?|$)/.test(location.hash) ? addEventListener("hashchange", () => offGame(fn), {once: true}) : fn();
+function offGame(fn) {  // launch popups wait until the player leaves Corre, BioGrid, or Retrospectiva: a modal mid-run takes the keyboard away
+  return /^#\/(corre|grid|retrospectiva|2026)(\/|\?|$)/.test(location.hash) ? addEventListener("hashchange", () => offGame(fn), {once: true}) : fn();
 }
 function gift() {  // launch gift: the server gives it once per member; localStorage only saves the extra call
   const later = () => setTimeout(() => offGame(insta), 1500);
