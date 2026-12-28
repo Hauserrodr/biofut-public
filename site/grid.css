@@ -76,6 +76,8 @@
 }
 .bg-kpi b{display:block;font:800 clamp(22px,4vw,28px)/1 var(--g-cond);font-variant-numeric:tabular-nums}
 .bg-kpi span{display:block;margin-top:4px;font:700 10px/1 var(--g-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.bg-ksub{display:block;margin-top:2px;font:600 9px/1.1 var(--body);color:var(--mut);opacity:.85}
+.bg-ksub-fin{margin:2px 0 8px;font:700 11px/1.2 var(--g-cond);letter-spacing:.08em;text-transform:uppercase;color:var(--g-gold)}
 
 /* Inline status toast bar */
 .bg-msg{

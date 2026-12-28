@@ -511,7 +511,7 @@ window.BioFutGrid = (() => {
       rows.push(line);
     }
     const label = st.mode === "daily" ? `#${st.day}` : "(Treino Livre)";
-    return `BioGrid ${label} — ${hits}/9 · Raridade ${rarity}\n${rows.join("\n")}\nhttps://biofut.h-brain.org/grid`;
+    return `BioGrid ${label} — ${hits}/9 · Raridade ${rarity} (menor = mais raro)\n${rows.join("\n")}\nhttps://biofut.h-brain.org/grid`;
   }
 
   function usedNames() {
@@ -776,6 +776,7 @@ window.BioFutGrid = (() => {
         <div>
           <div class="bg-mk">${st.won ? "✦ Gabaritou o BioGrid" : "Rodada encerrada"}</div>
           <h3>${hits}/9 · Raridade ${rarity}</h3>
+          <div class="bg-ksub-fin">Raridade: quanto menor, mais raro</div>
           <p class="bg-dim">Toque em qualquer casa do grid acima para ver todas as respostas possíveis, ordenadas das mais raras às mais comuns.</p>
           <div class="bg-fin-btns">
             <button type="button" class="bg-btn pri" id="bgCopy">Copiar pro WhatsApp</button>
@@ -811,7 +812,7 @@ window.BioFutGrid = (() => {
       <div class="bg-kpis">
         <div class="bg-kpi"><b>${hits}/9</b><span>Acertos</span></div>
         <div class="bg-kpi"><b>${st.guessesLeft}</b><span>Tentativas</span></div>
-        <div class="bg-kpi"><b>${rarity}</b><span>Raridade</span></div>
+        <div class="bg-kpi"><b>${rarity}</b><span>Raridade</span><small class="bg-ksub">menor = melhor</small></div>
         <div class="bg-kpi"><b>${streak}</b><span>Sequência</span></div>
       </div>
 
